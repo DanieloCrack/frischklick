@@ -624,7 +624,7 @@
         <a class="btn btn-outline btn-sm" href="./frischklick-qr-sticker.png?v=3" download="frischklick-qr-sticker.png" style="text-decoration: none;">
           💾 Sticker PNG
         </a>
-        <a class="btn btn-outline btn-sm" href="./frischklick-qr-d30-12x40mm.png?v=3" download="frischklick-qr-d30-12x40mm.png" style="text-decoration: none;">
+        <a class="btn btn-outline btn-sm" href="./frischklick-qr-d30-12x40mm.png?v=4" download="frischklick-qr-d30-12x40mm.png" style="text-decoration: none;">
           💾 D30-Label (12×40 mm)
         </a>
       </div>
@@ -914,9 +914,10 @@
     function renderLabel() {
       const { wMm, hMm } = getLabelDimensionsMm();
       const profile = getActiveProfile();
-      // Bei schmalen Einzel-Etiketten (z. B. Phomemo D30 12x40mm) 5mm Sicherheitsrand abziehen,
-      // damit der Druck nicht über die Lücke ins 2. Etikett läuft (40mm -> 35mm = 280px).
-      const effectiveWMm = (profile.rotated && wMm >= 25) ? (wMm - 5) : wMm;
+      // Bei schmalen Einzel-Etiketten (z. B. Phomemo D30 12x40mm) 3mm unter Vollmaß bleiben (37mm = 296px)
+      // und innen je 24px (3mm) sicheren Schneide-/Abrissrand links & rechts einhalten -> perfekt zentriert!
+      const isNarrowRotated = profile.rotated && wMm >= 25;
+      const effectiveWMm = isNarrowRotated ? (wMm - 3) : wMm;
       const w = Math.max(80, Math.round((effectiveWMm * 8) / 8) * 8);
       const h = Math.max(64, Math.round((hMm * 8) / 8) * 8);
 
@@ -925,15 +926,19 @@
         canvas.height = h;
       }
 
-      previewDimensions.textContent = `${hMm} × ${wMm} mm (Druckbereich ${w} × ${h} px)`;
+      previewDimensions.textContent = `${hMm} × ${wMm} mm (Druckbereich ${w} × ${h} px, zentriert)`;
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
 
-      // 1. Ablauf-Symbol ganz links (proportional skaliert, max 36% der Breite)
-      const iconSize = Math.min(Math.round(h * 0.78), Math.round(w * 0.34));
-      const pad = Math.max(6, Math.round(h * 0.06));
-      const iconX = pad;
+      // Sicherer linker & rechter Rand (24px = 3mm bei schmalen Etiketten), damit beim Abschneiden nichts abgeschnitten wird
+      const sideMargin = isNarrowRotated ? 24 : Math.max(6, Math.round(h * 0.06));
+      const innerW = w - sideMargin * 2;
+      const gap = Math.max(5, Math.round(h * 0.06));
+
+      // 1. Ablauf-Symbol links im zentrierten Inhaltsbereich
+      const iconSize = Math.min(Math.round(h * 0.74), Math.round(innerW * 0.30));
+      const iconX = sideMargin;
       const iconY = Math.round((h - iconSize) / 2);
 
       if (labelIconLoaded) {
@@ -941,7 +946,7 @@
       }
 
       // Trennlinie rechts neben dem Symbol
-      const dividerX = iconX + iconSize + pad;
+      const dividerX = iconX + iconSize + gap;
       ctx.strokeStyle = "#000000";
       ctx.lineWidth = Math.max(2, Math.round(h * 0.02));
       ctx.beginPath();
@@ -949,9 +954,9 @@
       ctx.lineTo(dividerX, Math.round(h * 0.9));
       ctx.stroke();
 
-      // 2. Textbereich rechts neben dem Symbol
-      const textX = dividerX + Math.max(8, Math.round(h * 0.1));
-      const maxTextWidth = w - textX - pad;
+      // 2. Textbereich rechts neben dem Symbol (mit sicherem rechten Rand)
+      const textX = dividerX + Math.max(8, Math.round(h * 0.09));
+      const maxTextWidth = (w - sideMargin) - textX;
 
       const foodName = getSelectedFoodName();
       const openedStr = openedDateInput.value
@@ -1385,7 +1390,7 @@
         await new Promise((resolve, reject) => {
           qrImg.onload = resolve;
           qrImg.onerror = () => reject(new Error("QR-Label-Grafik konnte nicht geladen werden."));
-          qrImg.src = "./frischklick-qr-d30-12x40mm.png?v=3";
+          qrImg.src = "./frischklick-qr-d30-12x40mm.png?v=4";
         });
 
         const offCanvas = document.createElement("canvas");
