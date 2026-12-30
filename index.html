@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrischKlick – Geöffnete Lebensmittel (Phomemo D30)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Label preview area */
+    .preview-wrapper {
+      background: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 10px;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .label-paper {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#labelCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      border-radius: 4px;
+    }
+
+    .preview-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Form layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row > *:first-child {
+      flex: 1;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .pill:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .pill.danger-pill:hover {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s, opacity 0.15s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .actions-row .btn-grow {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .status-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .status-badge.connected {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-badge.connected .dot {
+      background: var(--success);
+    }
+
+    .status-badge.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-badge.error .dot {
+      background: var(--danger);
+    }
+
+    .log-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+    }
+
+    .alert-warning {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    details {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏷️ FrischKlick – Phomemo D30</h1>
+      <p>Etiketten mit Geöffnet-Symbol, Datum &amp; MHD direkt per Web Bluetooth drucken</p>
+    </header>
+
+    <div id="btWarning" class="alert-warning">
+      <strong>Hinweis:</strong> Dein Browser unterstützt kein Web Bluetooth. Bitte öffne diese Seite in
+      <strong>Google Chrome</strong> oder <strong>Microsoft Edge</strong> (Desktop oder Android) über
+      <code>https://</code> oder <code>localhost</code>. Du kannst das Label trotzdem als PNG herunterladen.
+    </div>
+
+    <!-- Live Label Preview -->
+    <section class="card">
+      <h2>
+        <span>Label-Vorschau</span>
+        <span class="preview-meta" id="previewDimensions">12 × 40 mm (320 × 96 px)</span>
+      </h2>
+      <div class="preview-wrapper">
+        <div class="label-paper">
+          <canvas id="labelCanvas" width="320" height="96"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Label Content Controls -->
+    <section class="card">
+      <h2>Label-Inhalt</h2>
+      <div class="form-grid">
+        <!-- Lebensmittel Dropdown -->
+        <div class="form-group full">
+          <label for="foodSelect">Lebensmittel auswählen</label>
+          <div class="input-row">
+            <select id="foodSelect"></select>
+            <button type="button" class="btn btn-outline btn-sm" id="addFoodBtn" title="Eigenes Lebensmittel dauerhaft zur Liste hinzufügen">
+              + Neu
+            </button>
+          </div>
+        </div>
+
+        <!-- Optionales Freitextfeld -->
+        <div class="form-group full" id="customFoodGroup" style="display: none;">
+          <label for="customFoodInput">Name des Lebensmittels</label>
+          <input type="text" id="customFoodInput" placeholder="z. B. Kokosmilch, Guacamole, ..." maxlength="32" />
+        </div>
+
+        <!-- Geöffnet am -->
+        <div class="form-group">
+          <label for="openedDate">Geöffnet am</label>
+          <input type="date" id="openedDate" />
+          <div class="quick-pills">
+            <button type="button" class="pill" id="btnToday">Heute</button>
+            <button type="button" class="pill" id="btnYesterday">Gestern</button>
+          </div>
+        </div>
+
+        <!-- MHD -->
+        <div class="form-group">
+          <label for="mhdDate">MHD (Mindesthaltbarkeit)</label>
+          <input type="date" id="mhdDate" />
+          <div class="quick-pills">
+            <button type="button" class="pill mhd-quick" data-days="3">+3 T</button>
+            <button type="button" class="pill mhd-quick" data-days="5">+5 T</button>
+            <button type="button" class="pill mhd-quick" data-days="7">+7 T</button>
+            <button type="button" class="pill mhd-quick" data-days="14">+14 T</button>
+            <button type="button" class="pill mhd-quick" data-days="30">+30 T</button>
+            <button type="button" class="pill danger-pill" id="btnClearMhd">Ohne</button>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Druck- &amp; Label-Einstellungen</summary>
+        <div class="settings-grid">
+          <div class="form-group">
+            <label for="labelSize">Labelgröße</label>
+            <select id="labelSize">
+              <option value="320x96" selected>12 × 40 mm (Standard)</option>
+              <option value="240x96">12 × 30 mm</option>
+              <option value="400x96">12 × 50 mm</option>
+              <option value="320x112">14 × 40 mm</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="copiesInput">Anzahl Kopien</label>
+            <input type="number" id="copiesInput" min="1" max="10" value="1" />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="rotate180" />
+          <span>Druckrichtung um 180° drehen</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="showAllBtDevices" />
+          <span>Alle Bluetooth-Geräte anzeigen (falls Drucker nicht als „D30“ erscheint)</span>
+        </label>
+      </details>
+    </section>
+
+    <!-- Bluetooth & Print Controls -->
+    <section class="card">
+      <h2>
+        <span>Phomemo D30 Drucker</span>
+        <span class="status-badge" id="statusBadge">
+          <span class="dot"></span>
+          <span id="statusText">Getrennt</span>
+        </span>
+      </h2>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary btn-grow" id="connectBtn">
+          🔵 Mit Drucker verbinden
+        </button>
+        <button type="button" class="btn btn-success btn-grow" id="printBtn" disabled>
+          🖨️ Label drucken
+        </button>
+        <button type="button" class="btn btn-outline" id="downloadBtn" title="Vorschau als PNG herunterladen">
+          💾 PNG
+        </button>
+      </div>
+
+      <div class="log-box" id="logBox">
+        Bereit. Verbinde deinen Phomemo D30 über Bluetooth, um zu drucken.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Standard-Lebensmittel-Liste (mit Kategorien & localStorage-Erweiterung)
+    // =========================================================================
+    const DEFAULT_FOOD_CATEGORIES = [
+      {
+        label: "Milchprodukte & Alternativen",
+        items: [
+          "Milch",
+          "Hafermilch",
+          "Sojamilch",
+          "Sahne",
+          "Schmand",
+          "Crème fraîche",
+          "Joghurt",
+          "Quark",
+          "Frischkäse",
+          "Butter",
+          "Käse",
+          "Mozzarella",
+          "Feta"
+        ]
+      },
+      {
+        label: "Gläser, Saucen & Aufstriche",
+        items: [
+          "Pesto",
+          "Tomatenmark",
+          "Passierte Tomaten",
+          "Tomatensauce",
+          "Ketchup",
+          "Mayo",
+          "Senf",
+          "Marmelade",
+          "Honig",
+          "Hummus",
+          "Oliven",
+          "Gewürzgurken",
+          "Apfelmus",
+          "Sojasauce",
+          "Kokosmilch"
+        ]
+      },
+      {
+        label: "Aufschnitt, Fleisch & Fisch",
+        items: [
+          "Aufschnitt",
+          "Schinken",
+          "Salami",
+          "Putenbrust",
+          "Hackfleisch",
+          "Räucherlachs",
+          "Tofu"
+        ]
+      },
+      {
+        label: "Getränke & Sonstiges",
+        items: [
+          "Orangensaft",
+          "Apfelsaft",
+          "Eistee",
+          "Gemüsebrühe",
+          "Salatdressing",
+          "Eiweiß / Eigelb"
+        ]
+      }
+    ];
+
+    const STORAGE_KEY_CUSTOM_FOODS = "phomemo_d30_custom_foods_v1";
+
+    function loadCustomFoods() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_FOODS);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomFoods(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_FOODS, JSON.stringify(list));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    // =========================================================================
+    // 2. DOM-Elemente & Hilfsfunktionen für Datum
+    // =========================================================================
+    const canvas = document.getElementById("labelCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+    const foodSelect = document.getElementById("foodSelect");
+    const customFoodGroup = document.getElementById("customFoodGroup");
+    const customFoodInput = document.getElementById("customFoodInput");
+    const addFoodBtn = document.getElementById("addFoodBtn");
+
+    const openedDateInput = document.getElementById("openedDate");
+    const mhdDateInput = document.getElementById("mhdDate");
+    const btnToday = document.getElementById("btnToday");
+    const btnYesterday = document.getElementById("btnYesterday");
+    const btnClearMhd = document.getElementById("btnClearMhd");
+
+    const labelSizeSelect = document.getElementById("labelSize");
+    const copiesInput = document.getElementById("copiesInput");
+    const rotate180Check = document.getElementById("rotate180");
+    const showAllBtCheck = document.getElementById("showAllBtDevices");
+    const previewDimensions = document.getElementById("previewDimensions");
+
+    const connectBtn = document.getElementById("connectBtn");
+    const printBtn = document.getElementById("printBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const logBox = document.getElementById("logBox");
+    const btWarning = document.getElementById("btWarning");
+
+    if (!navigator.bluetooth) {
+      btWarning.style.display = "block";
+    }
+
+    function toInputDateValue(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatGermanDate(isoString) {
+      if (!isoString) return "";
+      const parts = isoString.split("-");
+      if (parts.length !== 3) return isoString;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function addDaysToIsoDate(isoString, days) {
+      const base = isoString ? new Date(isoString + "T12:00:00") : new Date();
+      base.setDate(base.getDate() + days);
+      return toInputDateValue(base);
+    }
+
+    function populateFoodSelect(selectedValue = null) {
+      foodSelect.innerHTML = "";
+
+      const customFoods = loadCustomFoods();
+      if (customFoods.length > 0) {
+        const customGroup = document.createElement("optgroup");
+        customGroup.label = "Eigene Lebensmittel";
+        customFoods.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          customGroup.appendChild(opt);
+        });
+        foodSelect.appendChild(customGroup);
+      }
+
+      DEFAULT_FOOD_CATEGORIES.forEach((cat) => {
+        const group = document.createElement("optgroup");
+        group.label = cat.label;
+        cat.items.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          group.appendChild(opt);
+        });
+        foodSelect.appendChild(group);
+      });
+
+      const customOption = document.createElement("option");
+      customOption.value = "__CUSTOM__";
+      customOption.textContent = "✏️ Eigenes Lebensmittel eingeben...";
+      foodSelect.appendChild(customOption);
+
+      if (selectedValue) {
+        foodSelect.value = selectedValue;
+      }
+    }
+
+    function getSelectedFoodName() {
+      if (foodSelect.value === "__CUSTOM__") {
+        return customFoodInput.value.trim() || "Lebensmittel";
+      }
+      return foodSelect.value;
+    }
+
+    // =========================================================================
+    // 3. Label-Rendering auf dem Canvas (optimiert für 203 DPI Thermodruck)
+    // =========================================================================
+    const CUSTOM_ICON_DATA_URL = "data:image/png;base64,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";
+    const labelIconImg = new Image();
+    let labelIconLoaded = false;
+    labelIconImg.onload = () => {
+      labelIconLoaded = true;
+      renderLabel();
+    };
+    labelIconImg.src = CUSTOM_ICON_DATA_URL;
+
+    function renderLabel() {
+      const [w, h] = labelSizeSelect.value.split("x").map(Number);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      const mmW = Math.round(w / 8);
+      const mmH = Math.round(h / 8);
+      previewDimensions.textContent = `${mmH} × ${mmW} mm (${w} × ${h} px)`;
+
+      // Weißer Hintergrund
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // 1. Symbol ganz links
+      const iconSize = Math.round(h * 0.78); // z. B. 75px bei 96px Höhe
+      const iconX = 6;
+      const iconY = Math.round((h - iconSize) / 2);
+      if (labelIconLoaded) {
+        ctx.drawImage(labelIconImg, iconX, iconY, iconSize, iconSize);
+      }
+
+      // Dezente Trennlinie rechts neben dem Symbol
+      const dividerX = iconX + iconSize + 6;
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dividerX, 10);
+      ctx.lineTo(dividerX, h - 10);
+      ctx.stroke();
+
+      // 2. Textbereich rechts neben dem Symbol
+      const textX = dividerX + 10;
+      const maxTextWidth = w - textX - 8;
+
+      const foodName = getSelectedFoodName();
+      const openedStr = openedDateInput.value
+        ? `geöffnet am: ${formatGermanDate(openedDateInput.value)}`
+        : "";
+      const mhdStr = mhdDateInput.value
+        ? `MHD: ${formatGermanDate(mhdDateInput.value)}`
+        : "";
+
+      ctx.fillStyle = "#000000";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+
+      // Dynamische Schriftgröße für Lebensmittelname, damit nichts abgeschnitten wird
+      let titleFontSize = Math.round(h * 0.30); // ~29px bei 96px Höhe
+      ctx.font = `800 ${titleFontSize}px "Segoe UI", Arial, sans-serif`;
+      while (ctx.measureText(foodName).width > maxTextWidth && titleFontSize > 14) {
+        titleFontSize -= 1;
+        ctx.font = `800 ${titleFontSize}px "Segoe UI", Arial, sans-serif`;
+      }
+
+      const subFontSize = Math.round(h * 0.19); // ~18px bei 96px Höhe
+
+      if (mhdStr) {
+        // 3 Zeilen: Name, geöffnet am, MHD
+        ctx.font = `800 ${titleFontSize}px "Segoe UI", Arial, sans-serif`;
+        ctx.fillText(foodName, textX, Math.round(h * 0.24), maxTextWidth);
+
+        ctx.font = `600 ${subFontSize}px "Segoe UI", Arial, sans-serif`;
+        ctx.fillText(openedStr, textX, Math.round(h * 0.56), maxTextWidth);
+
+        ctx.font = `800 ${subFontSize}px "Segoe UI", Arial, sans-serif`;
+        ctx.fillText(mhdStr, textX, Math.round(h * 0.82), maxTextWidth);
+      } else {
+        // 2 Zeilen: Name & geöffnet am (vertikal zentriert)
+        ctx.font = `800 ${titleFontSize}px "Segoe UI", Arial, sans-serif`;
+        ctx.fillText(foodName, textX, Math.round(h * 0.34), maxTextWidth);
+
+        ctx.font = `600 ${Math.round(h * 0.21)}px "Segoe UI", Arial, sans-serif`;
+        ctx.fillText(openedStr, textX, Math.round(h * 0.70), maxTextWidth);
+      }
+
+      // Für echte 1-Bit Thermodruck-Vorschau (scharfes Schwarz/Weiß ohne Grauschleier)
+      applyThresholdToCanvas(ctx, w, h, 150);
+    }
+
+    function applyThresholdToCanvas(context, width, height, threshold = 150) {
+      const imgData = context.getImageData(0, 0, width, height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const v = lum < threshold ? 0 : 255;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      context.putImageData(imgData, 0, 0);
+    }
+
+    // =========================================================================
+    // 4. Web Bluetooth Protokoll für Phomemo D30 (ESC/POS Raster)
+    // =========================================================================
+    const SERVICE_UUIDS = [
+      "0000ff00-0000-1000-8000-00805f9b34fb",
+      "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+      "49535343-fe7d-4ae5-8fa9-9fafd205e455"
+    ];
+    const WRITE_CHAR_UUID = "0000ff02-0000-1000-8000-00805f9b34fb";
+
+    let bluetoothDevice = null;
+    let printCharacteristic = null;
+
+    function setStatus(state, text) {
+      statusBadge.className = "status-badge " + state;
+      statusText.textContent = text;
+    }
+
+    function setLog(msg) {
+      logBox.textContent = msg;
+    }
+
+    async function connectPrinter() {
+      if (!navigator.bluetooth) {
+        setLog("Web Bluetooth wird von diesem Browser nicht unterstützt.");
+        return;
+      }
+
+      try {
+        setLog("Suche nach Phomemo D30...");
+        const requestOptions = showAllBtCheck.checked
+          ? {
+              acceptAllDevices: true,
+              optionalServices: SERVICE_UUIDS
+            }
+          : {
+              filters: [
+                { namePrefix: "D30" },
+                { namePrefix: "Phomemo" },
+                { namePrefix: "Q" },
+                { services: [0xff00] }
+              ],
+              optionalServices: SERVICE_UUIDS
+            };
+
+        bluetoothDevice = await navigator.bluetooth.requestDevice(requestOptions);
+        bluetoothDevice.addEventListener("gattserverdisconnected", onDisconnected);
+
+        setLog(`Verbinde mit ${bluetoothDevice.name || "Drucker"}...`);
+        const server = await bluetoothDevice.gatt.connect();
+
+        // Passenden Service finden
+        let service = null;
+        for (const uuid of SERVICE_UUIDS) {
+          try {
+            service = await server.getPrimaryService(uuid);
+            if (service) break;
+          } catch {
+            // Nächsten UUID versuchen
+          }
+        }
+        if (!service) {
+          throw new Error("Kein kompatibler Phomemo Bluetooth-Service gefunden.");
+        }
+
+        // Schreibbare Characteristic finden
+        try {
+          printCharacteristic = await service.getCharacteristic(WRITE_CHAR_UUID);
+        } catch {
+          const chars = await service.getCharacteristics();
+          printCharacteristic = chars.find(
+            (c) => c.properties.writeWithoutResponse || c.properties.write
+          );
+        }
+
+        if (!printCharacteristic) {
+          throw new Error("Keine schreibbare Druck-Characteristic gefunden.");
+        }
+
+        setStatus("connected", `Verbunden (${bluetoothDevice.name || "D30"})`);
+        setLog("Drucker verbunden und bereit zum Drucken!");
+        printBtn.disabled = false;
+        connectBtn.textContent = "🔄 Neu verbinden";
+      } catch (err) {
+        console.error(err);
+        if (err.name === "NotFoundError") {
+          setLog("Verbindung abgebrochen (kein Gerät ausgewählt).");
+        } else {
+          setStatus("error", "Fehler");
+          setLog(`Verbindungsfehler: ${err.message}`);
+        }
+      }
+    }
+
+    function onDisconnected() {
+      printCharacteristic = null;
+      printBtn.disabled = true;
+      setStatus("", "Getrennt");
+      setLog("Verbindung zum Drucker wurde getrennt.");
+      connectBtn.textContent = "🔵 Mit Drucker verbinden";
+    }
+
+    /**
+     * Konvertiert das horizontale Label-Canvas (z. B. 320x96) in das
+     * 90°-gedrehte 1-Bit-Rasterformat für den Phomemo D30 Druckkopf.
+     */
+    function buildPhomemoRasterPayload(sourceCanvas, flip180 = false) {
+      const srcW = sourceCanvas.width;  // Länge des Labels (z. B. 320)
+      const srcH = sourceCanvas.height; // Höhe = Druckkopfbreite (z. B. 96 px = 12 Bytes)
+
+      const srcCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
+      const imgData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+
+      const bytesPerLine = Math.ceil(srcH / 8); // z. B. 12 Bytes für 96 px
+      const numLines = srcW;                    // z. B. 320 Zeilen
+
+      const rasterData = new Uint8Array(bytesPerLine * numLines);
+
+      for (let line = 0; line < numLines; line++) {
+        // 90° Drehung für den Bandvorschub
+        const srcX = flip180 ? (srcW - 1 - line) : line;
+
+        for (let bitIdx = 0; bitIdx < srcH; bitIdx++) {
+          const srcY = flip180 ? bitIdx : (srcH - 1 - bitIdx);
+          const pixelOffset = (srcY * srcW + srcX) * 4;
+          const isBlack = imgData[pixelOffset] < 128;
+
+          if (isBlack) {
+            const bytePos = line * bytesPerLine + (bitIdx >> 3);
+            rasterData[bytePos] |= 0x80 >> (bitIdx & 7);
+          }
+        }
+      }
+
+      // ESC/POS + Phomemo D30 Kommandos:
+      // 1) ESC @ (Initialisieren)
+      const initCmd = new Uint8Array([0x1b, 0x40]);
+      // 2) Phomemo D30 Setup / Dichte
+      const setupCmd = new Uint8Array([0x1f, 0x11, 0x02, 0x04]);
+      // 3) GS v 0 (Raster-Bitmap drucken)
+      const rasterHeader = new Uint8Array([
+        0x1d, 0x76, 0x30, 0x00,
+        bytesPerLine & 0xff, (bytesPerLine >> 8) & 0xff,
+        numLines & 0xff, (numLines >> 8) & 0xff
+      ]);
+      // 4) Vorschub am Ende
+      const footerCmd = new Uint8Array([0x1b, 0x64, 0x02]);
+
+      const totalLen =
+        initCmd.length + setupCmd.length + rasterHeader.length + rasterData.length + footerCmd.length;
+      const payload = new Uint8Array(totalLen);
+
+      let offset = 0;
+      payload.set(initCmd, offset); offset += initCmd.length;
+      payload.set(setupCmd, offset); offset += setupCmd.length;
+      payload.set(rasterHeader, offset); offset += rasterHeader.length;
+      payload.set(rasterData, offset); offset += rasterData.length;
+      payload.set(footerCmd, offset);
+
+      return payload;
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    async function sendInChunks(characteristic, data, chunkSize = 128) {
+      const useWithoutResponse = !!characteristic.properties.writeWithoutResponse;
+      for (let i = 0; i < data.length; i += chunkSize) {
+        const chunk = data.slice(i, i + chunkSize);
+        if (useWithoutResponse) {
+          await characteristic.writeValueWithoutResponse(chunk);
+        } else {
+          await characteristic.writeValue(chunk);
+        }
+        await sleep(18);
+      }
+    }
+
+    async function printLabel() {
+      if (!printCharacteristic) {
+        setLog("Bitte zuerst mit dem Drucker verbinden.");
+        return;
+      }
+
+      const copies = Math.max(1, Math.min(10, parseInt(copiesInput.value, 10) || 1));
+      printBtn.disabled = true;
+
+      try {
+        renderLabel();
+        const payload = buildPhomemoRasterPayload(canvas, rotate180Check.checked);
+
+        for (let c = 1; c <= copies; c++) {
+          setLog(
+            copies > 1
+              ? `Drucke Kopie ${c} von ${copies}...`
+              : "Sende Label-Daten an Phomemo D30..."
+          );
+          await sendInChunks(printCharacteristic, payload, 128);
+          if (c < copies) {
+            await sleep(700);
+          }
+        }
+
+        setLog(`Fertig! ${copies > 1 ? copies + " Labels" : "Label"} erfolgreich gedruckt.`);
+      } catch (err) {
+        console.error(err);
+        setLog(`Fehler beim Drucken: ${err.message}`);
+      } finally {
+        if (printCharacteristic) {
+          printBtn.disabled = false;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. Event-Listener & Initialisierung
+    // =========================================================================
+    foodSelect.addEventListener("change", () => {
+      const isCustom = foodSelect.value === "__CUSTOM__";
+      customFoodGroup.style.display = isCustom ? "flex" : "none";
+      if (isCustom) {
+        customFoodInput.focus();
+      }
+      renderLabel();
+    });
+
+    customFoodInput.addEventListener("input", renderLabel);
+    openedDateInput.addEventListener("change", renderLabel);
+    mhdDateInput.addEventListener("change", renderLabel);
+    labelSizeSelect.addEventListener("change", renderLabel);
+
+    addFoodBtn.addEventListener("click", () => {
+      const name = prompt("Neues Lebensmittel zur Auswahlliste hinzufügen:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      const custom = loadCustomFoods();
+      if (!custom.includes(clean)) {
+        custom.unshift(clean);
+        saveCustomFoods(custom);
+      }
+      populateFoodSelect(clean);
+      customFoodGroup.style.display = "none";
+      renderLabel();
+    });
+
+    btnToday.addEventListener("click", () => {
+      openedDateInput.value = toInputDateValue(new Date());
+      renderLabel();
+    });
+
+    btnYesterday.addEventListener("click", () => {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      openedDateInput.value = toInputDateValue(d);
+      renderLabel();
+    });
+
+    document.querySelectorAll(".mhd-quick").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const days = parseInt(btn.dataset.days, 10);
+        mhdDateInput.value = addDaysToIsoDate(openedDateInput.value, days);
+        renderLabel();
+      });
+    });
+
+    btnClearMhd.addEventListener("click", () => {
+      mhdDateInput.value = "";
+      renderLabel();
+    });
+
+    connectBtn.addEventListener("click", connectPrinter);
+    printBtn.addEventListener("click", printLabel);
+
+    downloadBtn.addEventListener("click", () => {
+      renderLabel();
+      const link = document.createElement("a");
+      const safeName = getSelectedFoodName().toLowerCase().replace(/[^a-z0-9äöüß]+/gi, "-");
+      link.download = `label-${safeName || "lebensmittel"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // Initiale Standardwerte setzen: heutiges Datum für "geöffnet am"
+    populateFoodSelect("Milch");
+    openedDateInput.value = toInputDateValue(new Date());
+    mhdDateInput.value = "";
+    renderLabel();
+  </script>
+</body>
+</html>
