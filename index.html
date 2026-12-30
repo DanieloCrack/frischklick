@@ -679,7 +679,7 @@
     </section>
 
     <footer>
-      Icons:
+      FrischKlick v1.5 · Icons:
       <a href="https://www.flaticon.com/free-icon/session-time_18842076" target="_blank" rel="noopener noreferrer">Expiration icon</a> &amp;
       <a href="https://www.flaticon.com/free-icon/apple_1416813" target="_blank" rel="noopener noreferrer">Apple icon</a>
       von <a href="https://www.flaticon.com/" target="_blank" rel="noopener noreferrer">Flaticon.com</a>
@@ -1442,7 +1442,7 @@
         await new Promise((resolve, reject) => {
           qrImg.onload = resolve;
           qrImg.onerror = () => reject(new Error("QR-Label-Grafik konnte nicht geladen werden."));
-          qrImg.src = "./frischklick-qr-d30-12x40mm.png?v=5";
+          qrImg.src = "./frischklick-qr-d30-12x40mm.png?t=" + Date.now();
         });
 
         const offCanvas = document.createElement("canvas");
