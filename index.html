@@ -612,7 +612,7 @@
         <span class="preview-meta">Aufkleben &amp; direkt mit dem Handy scannen</span>
       </h2>
       <div class="qr-card-preview">
-        <img id="qrStickerPreview" src="./frischklick-qr-sticker.png" alt="FrischKlick QR-Code-Sticker – Scannen &amp; bewusster verbrauchen" />
+        <img id="qrStickerPreview" src="./frischklick-qr-sticker.png?v=3" alt="FrischKlick QR-Code-Sticker – Scannen &amp; bewusster verbrauchen" />
       </div>
       <div class="actions-row" style="margin-top: 0;">
         <button type="button" class="btn btn-primary btn-grow" id="printQrOnLabelPrinterBtn">
@@ -621,10 +621,10 @@
         <button type="button" class="btn btn-outline" id="printQrStickerBtn">
           🖨️ Papierdruck
         </button>
-        <a class="btn btn-outline btn-sm" href="./frischklick-qr-sticker.png" download="frischklick-qr-sticker.png" style="text-decoration: none;">
+        <a class="btn btn-outline btn-sm" href="./frischklick-qr-sticker.png?v=3" download="frischklick-qr-sticker.png" style="text-decoration: none;">
           💾 Sticker PNG
         </a>
-        <a class="btn btn-outline btn-sm" href="./frischklick-qr-d30-12x40mm.png" download="frischklick-qr-d30-12x40mm.png" style="text-decoration: none;">
+        <a class="btn btn-outline btn-sm" href="./frischklick-qr-d30-12x40mm.png?v=3" download="frischklick-qr-d30-12x40mm.png" style="text-decoration: none;">
           💾 D30-Label (12×40 mm)
         </a>
       </div>
@@ -1385,7 +1385,7 @@
         await new Promise((resolve, reject) => {
           qrImg.onload = resolve;
           qrImg.onerror = () => reject(new Error("QR-Label-Grafik konnte nicht geladen werden."));
-          qrImg.src = "./frischklick-qr-d30-12x40mm.png?v=2";
+          qrImg.src = "./frischklick-qr-d30-12x40mm.png?v=3";
         });
 
         const offCanvas = document.createElement("canvas");
