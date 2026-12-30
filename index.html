@@ -334,14 +334,54 @@
       align-items: center;
     }
 
-    .alert-warning {
+    .browser-notice {
       background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
+      border: 1px solid #fcd34d;
+      color: #78350f;
       padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      display: none;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .browser-notice-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .browser-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .browser-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .browser-badge.ok {
+      color: #166534;
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .browser-badge.no {
+      color: #991b1b;
+      border-color: #fecaca;
+      background: #fef2f2;
     }
 
     details {
@@ -453,10 +493,18 @@
       <p><strong>Scannen &amp; bewusster verbrauchen</strong> – Etiketten für geöffnete Lebensmittel</p>
     </header>
 
-    <div id="btWarning" class="alert-warning">
-      <strong>Hinweis:</strong> Dein Browser unterstützt kein Web Bluetooth (z. B. Safari/iOS oder Firefox).
-      Wähle unten einfach <strong>„Systemdruck / PDF / AirPrint“</strong> oder lade das Etikett als <strong>PNG</strong> herunter.
-      Für Bluetooth-Direktdruck nutze Chrome oder Edge (Desktop/Android).
+    <div id="btWarning" class="browser-notice">
+      <div class="browser-notice-title">
+        <span>⚠️</span>
+        <span id="btWarningTitle">Hinweis zum Bluetooth-Direktdruck: Bitte mit Chrome oder Edge öffnen</span>
+      </div>
+      <div class="browser-badges">
+        <span class="browser-badge ok">✅ Chrome (PC &amp; Android)</span>
+        <span class="browser-badge ok">✅ Edge (PC &amp; Android)</span>
+        <span class="browser-badge ok">✅ Bluefy (iPhone / iPad)</span>
+        <span class="browser-badge no">❌ Safari (nur Systemdruck / PNG)</span>
+        <span class="browser-badge no">❌ Firefox (nur Systemdruck / PNG)</span>
+      </div>
     </div>
 
     <!-- Live Label Preview -->
@@ -816,13 +864,17 @@
     const statusText = document.getElementById("statusText");
     const logBox = document.getElementById("logBox");
     const btWarning = document.getElementById("btWarning");
+    const btWarningTitle = document.getElementById("btWarningTitle");
     const printArea = document.getElementById("printArea");
     const qrStickerPreview = document.getElementById("qrStickerPreview");
     const printQrStickerBtn = document.getElementById("printQrStickerBtn");
     const printQrOnLabelPrinterBtn = document.getElementById("printQrOnLabelPrinterBtn");
 
     if (!navigator.bluetooth) {
-      btWarning.style.display = "block";
+      btWarning.style.background = "#fef2f2";
+      btWarning.style.borderColor = "#fca5a5";
+      btWarning.style.color = "#991b1b";
+      btWarningTitle.textContent = "Dein aktueller Browser unterstützt kein Web Bluetooth – bitte mit Chrome oder Edge öffnen (oder unten Systemdruck / PNG nutzen):";
     }
 
     function toInputDateValue(date) {
