@@ -155,9 +155,79 @@
     .browser-notice-title {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 7px;
       font-weight: 700;
       font-size: 0.88rem;
+    }
+
+    .notice-close-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 1.05rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      opacity: 0.75;
+    }
+
+    .notice-close-btn:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .card-details > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .card-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .card-details {
+      margin-top: 0;
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .card-details[open] > summary {
+      margin-bottom: 12px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .mhd-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mhd-type-select {
+      width: auto !important;
+      padding: 2px 6px !important;
+      font-size: 0.78rem !important;
+      border-radius: 6px !important;
     }
 
     .browser-badges {
@@ -721,13 +791,13 @@
 
     <div id="btWarning" class="browser-notice">
       <div class="browser-notice-title">
-        <span>⚠️</span>
-        <span id="btWarningTitle">Hinweis zum Bluetooth-Direktdruck: Bitte mit Chrome oder Edge öffnen</span>
+        <span>⚠️ <span id="btWarningTitle">Hinweis zum Bluetooth-Direktdruck: Bitte mit Chrome oder Edge öffnen</span></span>
+        <button type="button" class="notice-close-btn" id="closeNoticeBtn" title="Hinweis ausblenden">×</button>
       </div>
       <div class="browser-badges">
         <span class="browser-badge ok">✅ Chrome (PC &amp; Android)</span>
         <span class="browser-badge ok">✅ Edge (PC &amp; Android)</span>
-        <span class="browser-badge ok">✅ Bluefy (iPhone / iPad)</span>
+        <a class="browser-badge ok" href="https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">✅ Bluefy (iOS)</a>
         <span class="browser-badge no">❌ Safari (Systemdruck / PNG)</span>
         <span class="browser-badge no">❌ Firefox (Systemdruck / PNG)</span>
       </div>
@@ -800,9 +870,15 @@
           </div>
         </div>
 
-        <!-- MHD mit Smart-MHD -->
+        <!-- MHD mit Smart-MHD & MHD / Verbrauchen bis Auswahl -->
         <div class="form-group">
-          <label for="mhdDate">MHD (Mindesthaltbarkeit)</label>
+          <div class="mhd-label-row">
+            <label for="mhdDate">Haltbarkeit</label>
+            <select id="mhdTypeSelect" class="mhd-type-select" title="Beschriftung auf dem Etikett">
+              <option value="MHD:" selected>MHD:</option>
+              <option value="Verbr. bis:">Verbr. bis:</option>
+            </select>
+          </div>
           <input type="date" id="mhdDate" />
           <div class="quick-pills" id="mhdQuickPills"></div>
         </div>
@@ -810,7 +886,7 @@
 
       <label class="checkbox-row">
         <input type="checkbox" id="autoMhdCheck" checked />
-        <span>Auto-MHD vorschlagen (typische Haltbarkeit je Lebensmittel automatisch eintragen)</span>
+        <span>Auto-MHD vorschlagen (unverbindlicher Richtwert – jederzeit anpassbar)</span>
       </label>
 
       <!-- Feature 5 & 10: Eigene Lebensmittel verwalten & Teilen -->
@@ -866,6 +942,10 @@
           </div>
         </div>
 
+        <label class="checkbox-row">
+          <input type="checkbox" id="showIconCheck" checked />
+          <span>Symbol links auf dem Etikett anzeigen (aus = volle Breite für langen Text)</span>
+        </label>
         <label class="checkbox-row" id="rotateOptionRow">
           <input type="checkbox" id="rotate180" />
           <span>Druckrichtung um 180° drehen</span>
@@ -894,10 +974,10 @@
       <div class="form-group">
         <label for="printerProfile">Drucker-Typ</label>
         <select id="printerProfile">
-          <option value="phomemo-d30" selected>Phomemo D30 / D35 / Q30 / P12 (Bluetooth)</option>
-          <option value="phomemo-m">Phomemo M110 / M120 / M200 / M220 (Bluetooth)</option>
-          <option value="escpos-rotated">ESC/POS Bluetooth-Drucker – schmale Bänder (90° gedreht)</option>
-          <option value="escpos-horizontal">ESC/POS Bluetooth-Drucker – 58 mm Rolle (Querformat)</option>
+          <option value="phomemo-d30" selected>Phomemo D30 / D35 / Q30 / P12 (Bluetooth, getestet)</option>
+          <option value="phomemo-m">Phomemo M110 / M120 / M200 / M220 (Bluetooth, Beta)</option>
+          <option value="escpos-rotated">ESC/POS Bluetooth – schmale Bänder 90° (Beta)</option>
+          <option value="escpos-horizontal">ESC/POS Bluetooth – 58 mm Rolle (Beta)</option>
           <option value="niimbot">Niimbot D11 / D110 / B1 / B21 (Bluetooth, Beta)</option>
           <option value="system-print">Systemdruck / PDF / AirPrint (Brother, DYMO, Normaldrucker, iOS)</option>
         </select>
@@ -920,42 +1000,53 @@
       </div>
     </section>
 
-    <!-- Feature 6: Kühlschrank-Tracker ("Was ist gerade offen?") -->
+    <!-- Feature 6: Kühlschrank-Tracker (kompakt einklappbar) -->
     <section class="card">
-      <h2>
-        <span>🧊 Was ist gerade offen / eingefroren?</span>
-        <button type="button" class="btn btn-outline btn-sm" id="addToFridgeBtn" title="Aktuelles Lebensmittel manuell merken">+ Merken</button>
-      </h2>
-      <div id="fridgeList" class="fridge-list"></div>
+      <details class="card-details" id="fridgeDetails">
+        <summary>
+          <span>🧊 Was ist gerade offen / eingefroren?</span>
+          <span class="count-pill" id="fridgeCountBadge">0 Einträge · ▾</span>
+        </summary>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+          <button type="button" class="btn btn-outline btn-sm" id="addToFridgeBtn" title="Aktuelles Lebensmittel manuell merken">+ Aktuelles merken</button>
+        </div>
+        <div id="fridgeList" class="fridge-list"></div>
+      </details>
     </section>
 
-    <!-- Druckbare QR-Code-Sticker Vorlage -->
+    <!-- Druckbare QR-Code-Sticker Vorlage (kompakt einklappbar) -->
     <section class="card">
-      <h2>
-        <span>QR-Code-Sticker für deinen Drucker</span>
-        <span class="preview-meta">Aufkleben &amp; direkt mit dem Handy scannen</span>
-      </h2>
-      <div class="qr-card-preview">
-        <img id="qrStickerPreview" src="./frischklick-qr-sticker.png?v=5" alt="FrischKlick QR-Code-Sticker – Scannen &amp; bewusster verbrauchen" />
-      </div>
-      <div class="actions-row" style="margin-top: 0;">
-        <button type="button" class="btn btn-primary btn-grow" id="printQrOnLabelPrinterBtn">
-          🏷️ Auf Etikettendrucker drucken
-        </button>
-        <button type="button" class="btn btn-outline" id="printQrStickerBtn">
-          🖨️ Papierdruck
-        </button>
-        <a class="btn btn-outline btn-sm" href="./frischklick-qr-sticker.png?v=5" download="frischklick-qr-sticker.png" style="text-decoration: none;">
-          💾 Sticker PNG
-        </a>
-        <a class="btn btn-outline btn-sm" href="./frischklick-qr-d30-12x40mm.png?v=5" download="frischklick-qr-d30-12x40mm.png" style="text-decoration: none;">
-          💾 D30-Label (12×40 mm)
-        </a>
-      </div>
+      <details class="card-details" id="qrDetails">
+        <summary>
+          <span>🏁 QR-Code-Sticker für deinen Drucker</span>
+          <span class="count-pill">Aufkleben &amp; scannen · ▾</span>
+        </summary>
+        <div class="qr-card-preview">
+          <img id="qrStickerPreview" src="./frischklick-qr-sticker.png?v=5" alt="FrischKlick QR-Code-Sticker – Scannen &amp; bewusster verbrauchen" />
+        </div>
+        <div class="actions-row" style="margin-top: 0;">
+          <button type="button" class="btn btn-primary btn-grow" id="printQrOnLabelPrinterBtn">
+            🏷️ Auf Etikettendrucker drucken
+          </button>
+          <button type="button" class="btn btn-outline" id="printQrStickerBtn">
+            🖨️ Papierdruck
+          </button>
+          <a class="btn btn-outline btn-sm" href="./frischklick-qr-sticker.png?v=5" download="frischklick-qr-sticker.png" style="text-decoration: none;">
+            💾 Sticker PNG
+          </a>
+          <a class="btn btn-outline btn-sm" href="./frischklick-qr-d30-12x40mm.png?v=5" download="frischklick-qr-d30-12x40mm.png" style="text-decoration: none;">
+            💾 D30-Label (12×40 mm)
+          </a>
+        </div>
+      </details>
     </section>
 
     <footer>
-      FrischKlick v2.0 (Offline-PWA) · Icons:
+      <div style="margin-bottom:4px;">
+        🔒 100 % lokal im Browser · Kein Tracking · Open Source (MIT) ·
+        <a href="https://github.com/DanieloCrack/frischklick/issues" target="_blank" rel="noopener noreferrer">🐛 Feedback / Drucker melden</a>
+      </div>
+      FrischKlick v2.1 (Offline-PWA) · Icons:
       <a href="https://www.flaticon.com/free-icon/session-time_18842076" target="_blank" rel="noopener noreferrer">Expiration icon</a> &amp;
       <a href="https://www.flaticon.com/free-icon/apple_1416813" target="_blank" rel="noopener noreferrer">Apple icon</a>
       von <a href="https://www.flaticon.com/" target="_blank" rel="noopener noreferrer">Flaticon.com</a>
@@ -1195,6 +1286,7 @@
 
     const openedDateLabel = document.getElementById("openedDateLabel");
     const openedDateInput = document.getElementById("openedDate");
+    const mhdTypeSelect = document.getElementById("mhdTypeSelect");
     const mhdDateInput = document.getElementById("mhdDate");
     const mhdQuickPills = document.getElementById("mhdQuickPills");
     const autoMhdCheck = document.getElementById("autoMhdCheck");
@@ -1210,6 +1302,7 @@
     const marginOffsetVal = document.getElementById("marginOffsetVal");
     const contrastRange = document.getElementById("contrastRange");
     const contrastVal = document.getElementById("contrastVal");
+    const showIconCheck = document.getElementById("showIconCheck");
     const rotate180Check = document.getElementById("rotate180");
     const extraFeedCheck = document.getElementById("extraFeed");
     const showAllBtCheck = document.getElementById("showAllBtDevices");
@@ -1227,8 +1320,10 @@
     const logBox = document.getElementById("logBox");
     const btWarning = document.getElementById("btWarning");
     const btWarningTitle = document.getElementById("btWarningTitle");
+    const closeNoticeBtn = document.getElementById("closeNoticeBtn");
 
     const fridgeList = document.getElementById("fridgeList");
+    const fridgeCountBadge = document.getElementById("fridgeCountBadge");
     const addToFridgeBtn = document.getElementById("addToFridgeBtn");
     const shareListBtn = document.getElementById("shareListBtn");
     const exportJsonBtn = document.getElementById("exportJsonBtn");
@@ -1250,7 +1345,15 @@
       btWarning.style.borderColor = "#fca5a5";
       btWarning.style.color = "#991b1b";
       btWarningTitle.textContent = "Dein aktueller Browser unterstützt kein Web Bluetooth – bitte mit Chrome oder Edge öffnen (oder Systemdruck / PNG nutzen):";
+      closeNoticeBtn.style.display = "none";
+    } else if (localStorage.getItem("frischklick_notice_dismissed_v1") === "1") {
+      btWarning.style.display = "none";
     }
+
+    closeNoticeBtn.addEventListener("click", () => {
+      btWarning.style.display = "none";
+      try { localStorage.setItem("frischklick_notice_dismissed_v1", "1"); } catch {}
+    });
 
     // =========================================================================
     // 4. Dark Mode (Automatisch + Manuell)
@@ -1550,6 +1653,7 @@
 
     function renderFridgeList() {
       const items = readJson(KEYS.fridge, []);
+      fridgeCountBadge.textContent = `${items.length} ${items.length === 1 ? "Eintrag" : "Einträge"} · ▾`;
       fridgeList.innerHTML = "";
       if (items.length === 0) {
         fridgeList.innerHTML = '<div style="font-size:0.84rem;color:var(--muted);">Noch nichts eingetragen. Gedruckte Etiketten erscheinen automatisch hier (oder über „+ Merken“).</div>';
@@ -1680,28 +1784,31 @@
       const innerW = Math.max(60, w - leftMargin - rightMargin);
       const gap = Math.max(5, Math.round(h * 0.06));
 
-      // 1. Symbol links (Geöffnet-Ablauf ODER Gefrier-Schneeflocke)
-      const iconSize = Math.min(Math.round(h * 0.74), Math.round(innerW * 0.30));
-      const iconX = leftMargin;
-      const iconY = Math.round((h - iconSize) / 2);
+      // 1. Optionales Symbol links + Trennlinie
+      let textX = leftMargin;
+      if (showIconCheck.checked) {
+        const iconSize = Math.min(Math.round(h * 0.74), Math.round(innerW * 0.30));
+        const iconX = leftMargin;
+        const iconY = Math.round((h - iconSize) / 2);
 
-      if (labelMode === "frozen") {
-        drawSnowflakeIcon(ctx, iconX, iconY, iconSize);
-      } else if (labelIconLoaded) {
-        ctx.drawImage(labelIconImg, iconX, iconY, iconSize, iconSize);
+        if (labelMode === "frozen") {
+          drawSnowflakeIcon(ctx, iconX, iconY, iconSize);
+        } else if (labelIconLoaded) {
+          ctx.drawImage(labelIconImg, iconX, iconY, iconSize, iconSize);
+        }
+
+        const dividerX = iconX + iconSize + gap;
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = Math.max(2, Math.round(h * 0.02));
+        ctx.beginPath();
+        ctx.moveTo(dividerX, Math.round(h * 0.1));
+        ctx.lineTo(dividerX, Math.round(h * 0.9));
+        ctx.stroke();
+
+        textX = dividerX + Math.max(7, Math.round(h * 0.08));
       }
 
-      // Trennlinie
-      const dividerX = iconX + iconSize + gap;
-      ctx.strokeStyle = "#000000";
-      ctx.lineWidth = Math.max(2, Math.round(h * 0.02));
-      ctx.beginPath();
-      ctx.moveTo(dividerX, Math.round(h * 0.1));
-      ctx.lineTo(dividerX, Math.round(h * 0.9));
-      ctx.stroke();
-
-      // 2. Textbereich rechts neben dem Symbol
-      const textX = dividerX + Math.max(7, Math.round(h * 0.08));
+      // 2. Textbereich (volle Breite wenn Symbol ausgeblendet)
       const maxTextWidth = Math.max(40, (w - rightMargin) - textX);
 
       const rawFood = getSelectedFoodName();
@@ -1709,7 +1816,8 @@
       const headline = note ? `${rawFood} · ${note}` : rawFood;
       const datePrefix = labelMode === "frozen" ? "eingefr. am:" : "geöffnet am:";
       const openedStr = openedDateInput.value ? `${datePrefix} ${formatGermanDate(openedDateInput.value)}` : "";
-      const mhdStr = mhdDateInput.value ? `MHD: ${formatGermanDate(mhdDateInput.value)}` : "";
+      const mhdPrefix = mhdTypeSelect.value || "MHD:";
+      const mhdStr = mhdDateInput.value ? `${mhdPrefix} ${formatGermanDate(mhdDateInput.value)}` : "";
 
       ctx.fillStyle = "#000000";
       ctx.textBaseline = "middle";
@@ -1882,7 +1990,7 @@
         if (!printCharacteristic) throw new Error("Keine schreibbare Druck-Characteristic gefunden.");
 
         setStatus("connected", `Verbunden (${bluetoothDevice.name || "Drucker"})`);
-        setLog("Drucker verbunden und bereit zum Drucken!");
+        setLog("Drucker verbunden! Tipp: Tab einfach offen lassen, dann bleibt die Verbindung aktiv.");
         printBtn.disabled = false;
         connectBtn.textContent = "🔄 Neu verbinden";
         updateStickyButton();
@@ -2219,7 +2327,9 @@
     });
 
     openedDateInput.addEventListener("change", () => { applySmartMhdIfEnabled(); renderLabel(); });
+    mhdTypeSelect.addEventListener("change", renderLabel);
     mhdDateInput.addEventListener("change", renderLabel);
+    showIconCheck.addEventListener("change", renderLabel);
     autoMhdCheck.addEventListener("change", () => { savePrintSettings(); applySmartMhdIfEnabled(); renderLabel(); });
 
     btnToday.addEventListener("click", () => {
